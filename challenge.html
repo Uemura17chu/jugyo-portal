@@ -106,3 +106,42 @@ $('title').focus();}
 <script>
 { const oldListen=addListening; addListening=function(n){ if(n!==3)return oldListen(n); const box=$('links'); const label=put(box,'p','音読さんによる練習用音声（0.9倍速・公式音声とは異なります）'); label.style.flexBasis='100%'; const a=put(box,'audio'); a.src='r7-question3-classroom-alt-ondoku-0.9x.mp3'; a.controls=true; a.preload='metadata'; a.style.width='100%'; a.setAttribute('aria-label','大問3 練習用音声'); }; }
 </script>
+
+<style>.choice-set{border:1px solid #b5d6e8;border-radius:12px;padding:9px 12px 12px;margin:0 0 12px;min-width:0}.choice-set legend{font-weight:700;padding:0 5px}.choice-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:7px}.choice-tiles label{display:flex;justify-content:center;gap:4px;min-height:49px;margin:0;padding:4px;border-radius:8px;background:#edf8ff;border:1px solid #a6cce2;cursor:pointer;font-weight:700}.choice-tiles label:has(input:checked){background:#cceaff;border-color:#0b5981;box-shadow:inset 0 0 0 1px #0b5981}.choice-tiles input{min-height:0;width:17px;height:17px;margin:0;padding:0;accent-color:#0b5981}.key-form{margin:13px 0;padding:10px;border:1px solid #a6cce2;border-radius:10px;background:#edf8ff}.key-form label{display:block;margin:0 0 9px}.key-form input{display:block;width:10rem;margin-top:5px}.key-form p{margin:0 0 8px}.key-form button{margin-right:6px}</style>
+<script>
+(() => {
+ const priorOpen=open;
+ open=function(it){
+  priorOpen(it);
+  const fields=$('fields'),check=$('check'),result=$('result'),status=$('checkStatus');
+  $('paperGuide').hidden=false;
+  $('paperGuide').textContent='プリントを見て、選択問題は答えをタップ。記述問題は英語で入力しましょう。';
+  fields.replaceChildren();check.textContent='答え合わせ';check.setAttribute('aria-expanded','false');
+  const entries=it.f.map((q,i)=>{
+   if(q.choices){
+    const group=put(fields,'fieldset');group.className='choice-set';put(group,'legend',q.label);
+    const tiles=put(group,'div');tiles.className='choice-tiles';
+    const radios=Array.from(q.choices,v=>{const l=put(tiles,'label');const r=put(l,'input');r.type='radio';r.name='choice-'+i;r.value=v;put(l,'span',v);return r;});
+    return {value:()=>radios.find(r=>r.checked)?.value||'',focus:radios[0]};
+   }
+   const l=put(fields,'label');put(l,'span',q.label);const input=put(l,'input');input.placeholder='英語で入力';input.autocomplete='off';input.spellcheck=false;
+   return {value:()=>input.value.trim(),focus:input};
+  });
+  const form=document.createElement('form');form.className='key-form';form.hidden=true;form.id='answer-key-form';check.after(form);check.setAttribute('aria-controls',form.id);
+  const prev=form.nextElementSibling;if(prev&&prev.id===form.id)prev.remove();
+  put(form,'p','先生から聞いたパスワードを入力してください。');
+  const label=put(form,'label','パスワード');const key=put(label,'input');key.type='password';key.inputMode='numeric';key.autocomplete='off';key.maxLength=8;
+  const submit=put(form,'button','答えを表示');submit.type='submit';
+  const cancel=put(form,'button','閉じる');cancel.type='button';
+  const clearResult=()=>{result.hidden=true;result.replaceChildren();};
+  function close(){form.hidden=true;key.value='';check.setAttribute('aria-expanded','false');}
+  cancel.onclick=()=>{close();status.textContent='';check.focus();};
+  check.onclick=()=>{clearResult();status.textContent='';form.hidden=false;key.value='';check.setAttribute('aria-expanded','true');key.focus();};
+  form.onsubmit=e=>{e.preventDefault();clearResult();if(key.value.trim()!=='17'){status.textContent='パスワードが違います。先生に確認してください。';key.value='';key.focus();return;}
+   close();status.textContent='';result.hidden=false;const head=put(result,'h3','答え合わせの結果');head.tabIndex=-1;
+   it.f.forEach((q,i)=>{const s=entries[i].value();const answer=put(result,'p',q.label+'　'+(q.a?(s.toLowerCase()===q.a.toLowerCase()?'○ 正解：'+q.a:'正答：'+q.a):(s?'記述：'+s+'（先生と確認しよう）':'記述：（先生と確認しよう）')));answer.className='answer';});head.focus();
+  };
+  fields.addEventListener('input',clearResult,{once:true});
+ };
+})();
+</script>
