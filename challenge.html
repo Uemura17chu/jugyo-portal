@@ -1,14 +1,15 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>英語｜チャレンジテスト練習</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#dff4ff;color:#163750;font:18px/1.55 system-ui,-apple-system,sans-serif}main{width:min(940px,calc(100% - 28px));margin:20px auto}header,section{padding:clamp(16px,3vw,29px);border-radius:21px;background:#fff;border:1px solid #afd6e9;margin-bottom:16px}header{background:#0c5882;color:#fff}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(1.55rem,5vw,2.5rem)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0}button,a.action,select,input{font:inherit;min-height:46px}button,a.action{display:inline-block;border:1px solid #0b5981;background:#0b5981;color:white;border-radius:10px;padding:8px 12px;font-weight:720;text-decoration:none;cursor:pointer}.grid button{text-align:left}.grid button.future{background:#f0f5f8;color:#345466;border-color:#c9dbe4}.grid small{display:block}.grid button[aria-pressed=true]{outline:3px solid #f5a920;outline-offset:2px}.links{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}select,input{padding:7px;border:1px solid #92b9d1;border-radius:8px;max-width:100%;background:white;color:inherit}label{display:grid;grid-template-columns:minmax(65px,110px) 1fr;align-items:center;gap:10px;margin:10px 0}label select{max-width:170px}.answer{background:#e8f7ff;border-left:4px solid #2c90bb;padding:7px 10px}.fine{font-size:.88rem;color:#3d5e73}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bd6a00;outline-offset:3px}[hidden]{display:none!important}</style>
-<main><header><strong id="class"></strong><h1>チャレンジテスト練習</h1><p>中学1年 英語・大問3〜9｜英語の授業日に1つずつ</p></header>
+<style>*{box-sizing:border-box}body{margin:0;background:#dff4ff;color:#163750;font:18px/1.55 system-ui,-apple-system,sans-serif}main{width:min(940px,calc(100% - 28px));margin:20px auto}header,section{padding:clamp(16px,3vw,29px);border-radius:21px;background:#fff;border:1px solid #afd6e9;margin-bottom:16px}header{background:#0c5882;color:#fff}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(1.55rem,5vw,2.5rem)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0}button,a.action,select,input{font:inherit;min-height:46px}button,a.action{display:inline-block;border:1px solid #0b5981;background:#0b5981;color:white;border-radius:10px;padding:8px 12px;font-weight:720;text-decoration:none;cursor:pointer}.grid button{text-align:left}.grid button.future{background:#f0f5f8;color:#345466;border-color:#c9dbe4}.grid small{display:block}.grid button[aria-pressed=true]{outline:3px solid #f5a920;outline-offset:2px}.links{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}select,input{padding:7px;border:1px solid #92b9d1;border-radius:8px;max-width:100%;background:white;color:inherit}label{display:grid;grid-template-columns:minmax(65px,110px) 1fr;align-items:center;gap:10px;margin:10px 0}label select{max-width:170px}.answer{background:#e8f7ff;border-left:4px solid #2c90bb;padding:7px 10px}.fine{font-size:.88rem;color:#3d5e73}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bd6a00;outline-offset:3px}[hidden]{display:none!important}.listening-frame{display:block;width:min(100%,430px);height:240px;border:0;border-radius:13px;background:#10283f;margin:0 0 8px}[hidden]{display:none!important}</style>
+<main><header><strong id="class"></strong><h1>チャレンジテスト練習</h1><p>中学1年 英語・大問3〜9｜英語の授業3回で取り組みます</p></header>
 <section><h2>授業予定</h2><div id="schedule" class="grid" aria-label="大問を選ぶ"></div><p id="message" role="status"></p><a id="return" href="./">授業ポータルに戻る</a></section>
-<section id="practice" hidden><h2 id="title" tabindex="-1"></h2><p id="instructions"></p><div id="links" class="links"></div><p>プリントまたは公式の問題を見て解いたら、下に答えを入れてください。</p><div id="fields"></div><button id="check" type="button">答えをチェック</button><p id="checkStatus" role="status"></p><div id="result" hidden></div></section><footer class="fine">回答・得点は送信しません。出典：<a href="https://www.pref.osaka.lg.jp/o180080/r7_challenge_mondai.html" target="_blank" rel="noopener">大阪府・令和7年度チャレンジテスト</a></footer></main>
+<section id="practice" hidden><h2 id="title" tabindex="-1"></h2><p id="instructions"></p><div id="links" class="links"></div><p id="paperGuide">解いたら、下に答えを入れてください。</p><div id="fields"></div><button id="check" type="button">答えをチェック</button><p id="checkStatus" role="status"></p><div id="result" hidden></div></section><footer class="fine">回答・得点は送信しません。出典：<a href="https://www.pref.osaka.lg.jp/o180080/r7_challenge_mondai.html" target="_blank" rel="noopener">大阪府・令和7年度チャレンジテスト</a></footer></main>
 <script>
 'use strict';
 const $=s=>document.getElementById(s);
-const dates={1:['12-09','12-10','12-11','12-14','12-16','12-17','12-22'],2:['12-08','12-09','12-11','12-14','12-15','12-21','12-22'],4:['12-08','12-09','12-10','12-14','12-15','12-16','12-17'],7:['12-09','12-10','12-14','12-15','12-16','12-18','12-22']};
+const dates={1:['12-09','12-10','12-11'],2:['12-09','12-11','12-14'],4:['12-09','12-10','12-14'],7:['12-09','12-10','12-14']};
+const lessonFor={3:0,5:0,4:1,6:1,7:2,8:2,9:2};
 const g=new URLSearchParams(location.search).get('class');
-const pdf='https://www.pref.osaka.lg.jp/documents/117708/r7_1_mondai_english.pdf', key='https://www.pref.osaka.lg.jp/documents/117708/r7_1_seitourei.pdf#page=3', audio='https://www.youtube.com/watch?v=gO4i2nq2iWs';
+const audio='https://www.youtube.com/embed/gO4i2nq2iWs';
 const choice=(label,a,choices='アイウエ')=>({label,a,choices}), word=(label,a)=>({label,a,word:true}), written=label=>({label});
 const items=[
  {n:3,p:6,t:'会話を聞く',f:[choice('(1)','ア'),choice('(2)','エ'),choice('(3)','ウ')]},
@@ -18,22 +19,50 @@ const items=[
  {n:7,p:14,t:'英語で伝える',f:[written('(1)'),written('(2)'),written('(3)')]},
  {n:8,p:16,t:'会話文を読む',f:[choice('(1) ①','オ','アイウエオカ'),choice('(1) ②','イ','アイウエオカ'),choice('(1) ③','ウ','アイウエオカ'),written('(2)'),choice('(3)','ウ')]},
  {n:9,p:18,t:'Eメールを読む',f:[choice('(1)','ウ'),choice('(2)','ア'),choice('(3)','エ'),choice('(4)','イ'),written('(5)'),choice('(6)','エ')]}
-];
+].sort((a,b)=>lessonFor[a.n]-lessonFor[b.n]||a.n-b.n);
 function put(p,tag,t=''){const e=document.createElement(tag);e.textContent=t;p.append(e);return e;}
 function link(p,t,u){const a=put(p,'a',t);a.href=u;a.target='_blank';a.rel='noopener';a.className='action';}
 function today(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=k=>p.find(v=>v.type===k).value;return get('year')+'-'+get('month')+'-'+get('day');}
 const buttons=[];
-function isOpen(i){return '2026-'+dates[g][i]<=today();}
-function refresh(){buttons.forEach((b,i)=>{b.className=isOpen(i)?'':'future';b.lastChild.textContent=Number(dates[g][i].slice(0,2))+'月'+Number(dates[g][i].slice(3))+'日'+(isOpen(i)?'':'・準備中');});}
+function dateFor(i){return dates[g][lessonFor[items[i].n]];}
+function isOpen(i){return '2026-'+dateFor(i)<=today();}
+function refresh(){buttons.forEach((b,i)=>{b.className=isOpen(i)?'':'future';b.lastChild.textContent=Number(dateFor(i).slice(0,2))+'月'+Number(dateFor(i).slice(3))+'日'+(isOpen(i)?'':'・準備中');});}
 if(!Object.prototype.hasOwnProperty.call(dates,g)){ $('class').textContent='1年 英語';$('message').textContent='各クラスの授業ポータルから開いてください。';}
 else {
 $('class').textContent='1年'+g+'組 ・ ENGLISH';$('return').href='1-'+g+'/';
-items.forEach((item,i)=>{const b=put($('schedule'),'button');b.type='button';put(b,'strong','大問'+item.n);put(b,'small');b.setAttribute('aria-pressed','false');buttons.push(b);b.onclick=()=>{refresh();buttons.forEach(x=>x.setAttribute('aria-pressed','false'));if(!isOpen(i)){$('practice').hidden=true;$('message').textContent='大問'+item.n+'は準備中です。授業日になると開きます。';return}b.setAttribute('aria-pressed','true');$('message').textContent='';open(item);};});
+items.forEach((item,i)=>{const b=put($('schedule'),'button');b.type='button';put(b,'strong','大問'+item.n);put(b,'small');b.setAttribute('aria-pressed','false');buttons.push(b);b.onclick=()=>{refresh();buttons.forEach(x=>x.setAttribute('aria-pressed','false'));if(!isOpen(i)){$('practice').hidden=true;$('links').replaceChildren();$('message').textContent='大問'+item.n+'は準備中です。授業日になると開きます。';return}b.setAttribute('aria-pressed','true');$('message').textContent='';open(item);};});
 refresh();window.addEventListener('focus',refresh);
 }
-function open(it){$('practice').hidden=false;$('title').textContent='大問'+it.n+'　'+it.t;$('instructions').textContent=it.n<5?'公式音声で大問'+it.n+'を聞いて解きましょう。YouTubeには大問1〜4の音声が順番に入っています。':'この大問は筆記問題です。';$('links').replaceChildren();link($('links'),'公式問題PDFを開く',pdf+'#page='+it.p);if(it.n<5)link($('links'),'公式リスニングを聞く',audio);
-$('fields').replaceChildren();$('result').replaceChildren();$('result').hidden=true;$('checkStatus').textContent='';
+function addListening(n) {
+ const player=put($('links'),'iframe');
+ player.className='listening-frame';
+ player.title='大阪府の公式リスニング：大問'+n;
+ player.allow='encrypted-media; picture-in-picture';
+ player.referrerPolicy='strict-origin-when-cross-origin';
+ player.src=audio+'?start='+(n===3?426:635)+(n===3?'&end=599':'')+'&playsinline=1&rel=0';
+}
+function open(it){
+ $('practice').hidden=false;
+ $('title').textContent='大問'+it.n+'　'+it.t;
+ $('instructions').textContent=it.n===3?'ひとつの会話を聞いて、プリントの（1）〜（3）に答えましょう。':it.n===4?'公式音声を聞き、プリントを見て解きましょう。':'プリントを見て解きましょう。';
+ $('paperGuide').hidden=it.n===3;
+ $('links').replaceChildren();
+ $('fields').replaceChildren();$('result').replaceChildren();$('result').hidden=true;$('checkStatus').textContent='';
+ $('check').textContent=it.n===3?'答えを確認':'答えをチェック';
+ if(it.n<5)addListening(it.n);
+ if(it.n===3){
+   $('check').setAttribute('aria-expanded','false');
+   $('check').onclick=()=>{
+     const show=$('result').hidden;
+     $('result').hidden=!show;$('check').setAttribute('aria-expanded',String(show));
+     $('check').textContent=show?'答えを閉じる':'答えを確認';
+     if(show){$('result').replaceChildren();put($('result'),'p','（1）ア　　（2）エ　　（3）ウ').className='answer';}
+   };
+   $('title').focus();
+   return;
+ }
+ $('check').removeAttribute('aria-expanded');
 const input=it.f.map(f=>{const l=put($('fields'),'label');put(l,'span',f.label);if(f.choices){const s=put(l,'select');const opt=put(s,'option','選んでください');opt.value='';for(const v of f.choices){const x=put(s,'option',v);x.value=v;}return s;}const e=put(l,'input');e.placeholder='英語で入力';e.autocomplete='off';e.spellcheck=false;return e;});
-$('check').onclick=()=>{if(!input.every(e=>e.value.trim())){$('checkStatus').textContent='まだ答えていないところがあります。';$('result').hidden=true;input.find(e=>!e.value.trim()).focus();return;}$('checkStatus').textContent='';$('result').hidden=false;$('result').replaceChildren();const h=put($('result'),'h3','答え合わせ');h.tabIndex=-1;it.f.forEach((f,i)=>{const s=input[i].value.trim();const p=put($('result'),'p',f.label+'　'+(f.a?(s.toLowerCase()===f.a.toLowerCase()?'○ 正解':'見直そう：正答 '+f.a):'記述：'+s+'（公式の正答例と見比べよう）'));p.className='answer';});link($('result'),'大阪府の正答例を開く',key);h.focus();};
+$('check').onclick=()=>{if(!input.every(e=>e.value.trim())){$('checkStatus').textContent='まだ答えていないところがあります。';$('result').hidden=true;input.find(e=>!e.value.trim()).focus();return;}$('checkStatus').textContent='';$('result').hidden=false;$('result').replaceChildren();const h=put($('result'),'h3','答え合わせ');h.tabIndex=-1;it.f.forEach((f,i)=>{const s=input[i].value.trim();const p=put($('result'),'p',f.label+'　'+(f.a?(s.toLowerCase()===f.a.toLowerCase()?'○ 正解':'見直そう：正答 '+f.a):'記述：'+s+'（先生と確認しよう）'));p.className='answer';});h.focus();};
 $('title').focus();}
 </script></html>
