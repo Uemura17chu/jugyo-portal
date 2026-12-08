@@ -102,3 +102,7 @@ $('title').focus();}
   };
 })();
 </script>
+
+<script>
+{ const oldListen=addListening; addListening=function(n){ if(n!==3)return oldListen(n); const box=$('links'); const label=put(box,'p','音読さんによる練習用音声（0.9倍速・公式音声とは異なります）'); label.style.flexBasis='100%'; const a=put(box,'audio'); a.src='r7-question3-classroom-alt-ondoku-0.9x.mp3'; a.controls=true; a.preload='metadata'; a.style.width='100%'; a.setAttribute('aria-label','大問3 練習用音声'); }; }
+</script>
