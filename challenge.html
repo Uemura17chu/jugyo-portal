@@ -66,3 +66,39 @@ const input=it.f.map(f=>{const l=put($('fields'),'label');put(l,'span',f.label);
 $('check').onclick=()=>{if(!input.every(e=>e.value.trim())){$('checkStatus').textContent='まだ答えていないところがあります。';$('result').hidden=true;input.find(e=>!e.value.trim()).focus();return;}$('checkStatus').textContent='';$('result').hidden=false;$('result').replaceChildren();const h=put($('result'),'h3','答え合わせ');h.tabIndex=-1;it.f.forEach((f,i)=>{const s=input[i].value.trim();const p=put($('result'),'p',f.label+'　'+(f.a?(s.toLowerCase()===f.a.toLowerCase()?'○ 正解':'見直そう：正答 '+f.a):'記述：'+s+'（先生と確認しよう）'));p.className='answer';});h.focus();};
 $('title').focus();}
 </script></html>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const selected = params.get('date');
+  if (selected && Object.prototype.hasOwnProperty.call(dates, g)) {
+    const wrap = $('schedule').parentElement;
+    const matching = items.map((item, i) => dateFor(i) === selected.slice(5) ? i : -1).filter(i => i >= 0);
+    const dayValid = /^2026-12-\d{2}$/.test(selected) && matching.length > 0;
+    buttons.forEach((button, i) => { button.hidden = !dayValid || !matching.includes(i); });
+    if (dayValid) wrap.querySelector('h2').textContent = Number(selected.slice(5,7)) + '月' + Number(selected.slice(8)) + '日の授業';
+    else $('message').textContent = 'この日のチャレンジテストはありません。';
+    if (dayValid && !matching.some(isOpen)) $('message').textContent = '準備中です。授業日になると開きます。';
+    if (params.get('embed') === '1') {
+      document.querySelector('header').hidden = true;
+      $('return').hidden = true;
+      document.querySelector('main').style.margin = '4px auto';
+    }
+  }
+  const originalListen = addListening;
+  addListening = function(n) {
+    const area = $('links');
+    const note = put(area,'p','学校のiPadで動画が開けない場合は、先生の音声を聞いてから、下の「答えを確認」を押しましょう。');
+    if (n !== 3) note.textContent = '学校のiPadで動画が開けない場合は、先生の音声を聞いてから、答えを入力しましょう。';
+    note.style.flexBasis = '100%';
+    const tools = put(area,'details');
+    tools.style.width = '100%';
+    put(tools,'summary','先生用：公式音声（YouTube）');
+    tools.addEventListener('toggle', () => {
+      const prev = tools.querySelector('iframe');
+      if (!tools.open) { if (prev) prev.remove(); return; }
+      if (!prev) { originalListen(n); tools.append(area.querySelector(':scope > iframe')); }
+    });
+  };
+})();
+</script>
