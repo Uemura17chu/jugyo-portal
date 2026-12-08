@@ -145,3 +145,38 @@ $('title').focus();}
  };
 })();
 </script>
+
+<style>.choice-set legend{white-space:pre-line;line-height:1.5}.choice-set.with-words .choice-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.choice-set.with-words label{justify-content:flex-start;padding:7px 9px}.choice-set.with-words input{flex:none}footer.fine{font-size:.78rem}</style>
+<script>
+(() => {
+ const content={3:[
+  ['ナオコの絵に描かれているのは？',['ウサギ','部屋','ぼうし','カバン']],
+  ['ベンの話では、黒は何の色？',['ペットのウサギ','部屋の写真立て','毎日使うぼうし','好きな野球チーム']],
+  ['ベンが好きだと言っていない色は？',['青','赤','白','黒']]
+ ],5:[
+  ['A: This box is heavy. Can you help (     )?\nB: Of course.',['I','my','me','he']],
+  ['A: Can Ken play the piano?\nB: No, he (     ).',['can’t','don’t','am not','do']],
+  ['A: Does Yuki play basketball?\nB: Yes. She (     ) basketball and plays it after school.',['don’t play','play','like','likes']],
+  ['A: Excuse me. (     ) the museum?\nB: It’s next to the park.',['When is','Where is','Are they','Who is']],
+  ['A: (     )\nB: Yes, they are.',['Are these books new?','Is that notebook yours?','Do your friends play soccer?','What are these?']]
+ ]};
+ const foot=document.querySelector('footer');const note=put(foot,'p','大問3の音声：音読さん（0.9倍速）。公式音声ではなく、授業用に作成した音声です。');note.hidden=true;
+ const standard=open;
+ open=function(it){
+  standard(it);note.hidden=it.n!==3;
+  const data=content[it.n];if(!data)return;
+  if(it.n===3){
+   $('instructions').textContent='会話を聞き、質問ごとに答えを1つ選びましょう。会話は2回流れます。';
+   const source=$('links').querySelector('p');if(source)source.textContent='会話を聞く';
+  } else {
+   $('instructions').textContent='空欄に入る答えを選びましょう。プリントと同じ文法を練習する類題です。';
+  }
+  $('paperGuide').hidden=true;
+  $('fields').querySelectorAll('.choice-set').forEach((box,i)=>{
+   if(!data[i])return;box.classList.add('with-words');const [question,options]=data[i];
+   box.querySelector('legend').textContent='（'+(i+1)+'） '+question;
+   box.querySelectorAll('label span').forEach((span,j)=>{span.textContent=span.textContent+'．'+options[j];});
+  });
+ };
+})();
+</script>
