@@ -6,7 +6,7 @@
 <script>
 'use strict';
 const $=s=>document.getElementById(s);
-const dates={1:['12-09','12-10','12-11','12-14','12-16','12-17','12-22'],2:['12-08','12-09','12-11','12-14','12-15','12-21','12-22'],4:['12-08','12-09','12-10','12-14','12-15','12-16','12-17'],7:['12-08','12-09','12-10','12-14','12-15','12-16','12-18']};
+const dates={1:['12-09','12-10','12-11','12-14','12-16','12-17','12-22'],2:['12-08','12-09','12-11','12-14','12-15','12-21','12-22'],4:['12-08','12-09','12-10','12-14','12-15','12-16','12-17'],7:['12-09','12-10','12-14','12-15','12-16','12-18','12-22']};
 const g=new URLSearchParams(location.search).get('class');
 const pdf='https://www.pref.osaka.lg.jp/documents/117708/r7_1_mondai_english.pdf', key='https://www.pref.osaka.lg.jp/documents/117708/r7_1_seitourei.pdf#page=3', audio='https://www.youtube.com/watch?v=gO4i2nq2iWs';
 const choice=(label,a,choices='アイウエ')=>({label,a,choices}), word=(label,a)=>({label,a,word:true}), written=label=>({label});
