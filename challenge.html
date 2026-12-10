@@ -31,7 +31,7 @@ function isOpen(i){return true;}
 function refresh(){buttons.forEach((b,i)=>{b.className='';b.lastChild.textContent='開く';});}
 if(g!=='other'&&!Object.prototype.hasOwnProperty.call(dates,g)){ $('class').textContent='1年 英語';$('message').textContent='各クラスの授業ポータルから開いてください。';}
 else {
-$('class').textContent=g==='other'?'1年 3・5・6組 ・ ENGLISH':'1年'+g+'組 ・ ENGLISH';$('return').href=g==='other'?'OtherClasses/':'1-'+g+'/';
+$('class').textContent=g==='other'?'1年生 共通 ・ ENGLISH':'1年'+g+'組 ・ ENGLISH';$('return').href=g==='other'?'OtherClasses/':'1-'+g+'/';
 items.forEach((item,i)=>{const b=put($('schedule'),'button');b.type='button';put(b,'strong','大問'+item.n);put(b,'small');b.setAttribute('aria-pressed','false');buttons.push(b);b.onclick=()=>{refresh();buttons.forEach(x=>x.setAttribute('aria-pressed','false'));if(!isOpen(i)){$('practice').hidden=true;$('links').replaceChildren();$('message').textContent='大問'+item.n+'は準備中です。授業日になると開きます。';return}b.setAttribute('aria-pressed','true');$('message').textContent='';open(item);};});
 refresh();window.addEventListener('focus',refresh);
 }
