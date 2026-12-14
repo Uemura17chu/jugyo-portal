@@ -127,18 +127,11 @@ $('title').focus();}
    const l=put(fields,'label');put(l,'span',q.label);const input=put(l,'input');input.placeholder='英語で入力';input.autocomplete='off';input.spellcheck=false;
    return {value:()=>input.value.trim(),focus:input};
   });
-  const form=document.createElement('form');form.className='key-form';form.hidden=true;form.id='answer-key-form';check.after(form);check.setAttribute('aria-controls',form.id);
-  const prev=form.nextElementSibling;if(prev&&prev.id===form.id)prev.remove();
-  put(form,'p','先生から聞いたパスワードを入力してください。');
-  const label=put(form,'label','パスワード');const key=put(label,'input');key.type='password';key.inputMode='numeric';key.autocomplete='off';key.maxLength=8;
-  const submit=put(form,'button','答えを表示');submit.type='submit';
-  const cancel=put(form,'button','閉じる');cancel.type='button';
+  const prev=document.getElementById('answer-key-form');if(prev)prev.remove();
   const clearResult=()=>{result.hidden=true;result.replaceChildren();};
-  function close(){form.hidden=true;key.value='';check.setAttribute('aria-expanded','false');}
-  cancel.onclick=()=>{close();status.textContent='';check.focus();};
-  check.onclick=()=>{clearResult();status.textContent='';form.hidden=false;key.value='';check.setAttribute('aria-expanded','true');key.focus();};
-  form.onsubmit=e=>{e.preventDefault();clearResult();if(key.value.trim()!=='17'){status.textContent='パスワードが違います。先生に確認してください。';key.value='';key.focus();return;}
-   close();status.textContent='';result.hidden=false;const head=put(result,'h3','答え合わせの結果');head.tabIndex=-1;
+  const showResult=()=>{
+   clearResult();
+   status.textContent='';result.hidden=false;const head=put(result,'h3','答え合わせの結果');head.tabIndex=-1;
    it.f.forEach((q,i)=>{const s=entries[i].value();const answer=put(result,'p',q.label+'　'+(q.a?(s.toLowerCase()===q.a.toLowerCase()?'○ 正解：'+q.a:'正答：'+q.a):(s?'記述：'+s+'（先生と確認しよう）':'記述：（先生と確認しよう）')));answer.className='answer';
     if(g!=='other')return;
     if(q.a){const correct=gradeText(s)===gradeText(q.a);if(correct){answer.textContent=q.label+'　○ 正解：'+q.a;}else{answer.textContent=q.label+'　'+(s?'見直そう':'未回答')+'：正答 '+q.a;put(answer,'span','ミニ解説：'+miniExplanations[it.n-1][i]).className='mini-explanation';}}
@@ -147,6 +140,20 @@ $('title').focus();}
    if(g==='other'){if(entries.every(e=>e.value()!=='')){markCompleted(it.n);if(completed.size===9)$('completion-card').querySelector('h2').scrollMarginTop='16px';}else{put(result,'p','すべてに答えてから答え合わせをすると、「取り組みました」が付きます。').className='fine';}}
    head.focus();
   };
+  if(g==='other'){
+   check.setAttribute('aria-controls','result');check.removeAttribute('aria-expanded');
+   check.onclick=showResult;
+  }else{
+   const form=document.createElement('form');form.className='key-form';form.hidden=true;form.id='answer-key-form';check.after(form);check.setAttribute('aria-controls',form.id);
+   put(form,'p','先生から聞いたパスワードを入力してください。');
+   const label=put(form,'label','パスワード');const key=put(label,'input');key.type='password';key.inputMode='numeric';key.autocomplete='off';key.maxLength=8;
+   const submit=put(form,'button','答えを表示');submit.type='submit';
+   const cancel=put(form,'button','閉じる');cancel.type='button';
+   function close(){form.hidden=true;key.value='';check.setAttribute('aria-expanded','false');}
+   cancel.onclick=()=>{close();status.textContent='';check.focus();};
+   check.onclick=()=>{clearResult();status.textContent='';form.hidden=false;key.value='';check.setAttribute('aria-expanded','true');key.focus();};
+   form.onsubmit=e=>{e.preventDefault();clearResult();if(key.value.trim()!=='17'){status.textContent='パスワードが違います。先生に確認してください。';key.value='';key.focus();return;}close();showResult();};
+  }
   fields.addEventListener('input',clearResult,{once:true});
  };
 })();
