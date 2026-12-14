@@ -55,12 +55,13 @@ window.addEventListener('message',e=>{if(e.source===parent&&e.data?.kind==='p91-
  return page;
 }
 function prepareReturnablePage(page, kind){
+ page=page.replace(/<a\b[^>]*\bhref=["']https?:\/\/(?:www\.)?ondoku3\.com(?:\/[^"']*)?["'][^>]*>([\s\S]*?)<\/a>/gi,'$1');
  const insert=(html,script)=>html.replace(/<\/html>\s*$/,()=>'<script>'+script+'<'+ '/script></html>');
  if(kind===1)return insert(page,`window.addEventListener('message',e=>{if(e.source===parent&&e.data?.kind==='p91-course-inactive'&&!$('stop').disabled)stop('ここからもう一度、練習できます。');});`);
  if(kind===2)return insert(page,`window.addEventListener('message',e=>{if(e.source===parent&&e.data?.kind==='p91-course-inactive'&&!audio.paused)audio.pause();});`);
  const image='<img id="visitor-image" alt="">';
  page=page.replace(image,'<div class="visitor-map-row">'+image+'<button type="button" class="open-campus-map" aria-haspopup="dialog">構内図を出す</button></div>');
- page=page.replace('</style>','.visitor-map-row{display:flex;gap:12px;align-items:center;justify-content:center}.visitor-map-row #visitor-image{margin-inline:0}.visitor-map-row button{max-width:46%;min-height:44px}</style>');
+ page=page.replace('</style>','.visitor-map-row{display:flex;gap:12px;align-items:center;justify-content:center}.visitor-map-row #visitor-image{margin-inline:0}.visitor-map-row .open-campus-map{max-width:46%;min-height:48px;background:#145779;color:white;border:1px solid #145779;font-weight:750}</style>');
  page=page.replace("if(openSpeaking.hidden){openSpeaking.hidden=false;$s('quiz-intro').hidden=true;$s('quiz-layout').hidden=true;visitCard();parent.postMessage({lesson:'p91',event:'speaking'},'*');}","if(openSpeaking.hidden){setCourseView(4);parent.postMessage({lesson:'p91',event:'speaking'},'*');}");
  return insert(page,`let hasVisitedConversation=false;
  function leaveSpeaking(){if(phase==='audio'||phase==='speak'){visitCard();startVisitor.textContent='このお客さんの会話を始める';}}
