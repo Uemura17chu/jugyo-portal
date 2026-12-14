@@ -43,6 +43,12 @@ function upgradeFinalConversation(page){
  change("function speakGuest(){stopClock();","function speakGuest(){resetHint();stopClock();");
  change("+' is on the (　　　) floor.':'Go up the stairs to the (　　　) floor, and turn '+v.turn+'.';","+' is on the '+v.floor+' floor.':'Go up the stairs to the '+v.floor+' floor, and turn '+v.turn+'.';");
  change("feedbackSpeak.textContent='英語で答えましょう。言えたら「次へ」。';sayNext.hidden=false;","feedbackSpeak.textContent='英語で答えましょう。言えたら「進む」。';hint.hidden=false;sayNext.hidden=false;");
+ const exactly=(from,to)=>{if(page.includes(from))page=page.replace(from,()=>to);};
+ exactly("function advance(){if(phase!=='speak')return;stopClock();turn++;speakGuest();}","function advance(){if(phase!=='speak')return;stopClock();if(turn===1){turn=3;beginStudentTurn();return;}turn=turn===3?2:turn+1;speakGuest();}");
+ exactly(" phase='speak';const v=people[visitor];"," beginStudentTurn();\n});\nfunction beginStudentTurn(){resetHint();phase='speak';const v=people[visitor];");
+ exactly("$s('student-english').textContent=turn===0?","$s('student-english').textContent=turn===3?'You can see it on your '+(v.room==='2-A'?'right':'left')+'.':turn===0?");
+ exactly("$s('student-japanese').textContent=turn===0?","$s('student-japanese').textContent=turn===3?'進行方向のどちら側にあるかを伝えましょう。':turn===0?");
+ exactly("tick();interval=setInterval(tick,100);\n});","tick();interval=setInterval(tick,100);\n}");
  return page;
 }
 function presentMapOnTap(page){
