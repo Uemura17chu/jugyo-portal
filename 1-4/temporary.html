@@ -30,7 +30,27 @@
 <li>書いた会話を自分で読み、お客さん役になって地図を指でたどる。指示どおりに進んで着ければ完成。</li>
 </ol>
 <details><summary>困ったときの英語ヒント</summary><p lang="en">Sure. Go up the stairs to the ___ floor. Turn ___ at the top. It’s on your ___. / The ___ floor, right? / Yes, that’s right. / Thank you!</p></details>
-<div class="done-panel"><h3>会話ができたら</h3><p>作った会話を入力したり、録音したりする必要はありません。</p><label for="done-number">出席番号</label> <select id="done-number"><option value="">選ぶ</option></select> <button type="button" id="done-button">最後までやった</button><p id="done-status" role="status"></p></div><details id="direction-qr" class="done-panel"><summary>登校日に使う：回収用のQR</summary><p>集計に入っている人数：<strong id="completion-count" aria-live="polite"></strong></p><canvas id="completion-qr" aria-label="先生または回収係に見せる完了QR" hidden></canvas><p>前の人に渡すときはこの画面を見せましょう。集めた分はページを閉じるか、最後に追加してから20分で消えます。</p><p id="camera-policy" class="muted">相手の画面をカメラで読みます。写真・動画・音声は保存しません。</p><button type="button" id="camera-start" aria-describedby="camera-policy">QRをカメラで読む</button><div id="camera-box" hidden><video id="camera-video" playsinline muted aria-label="QR読み取り用のカメラ映像"></video><button type="button" id="camera-stop">カメラを止める</button></div><p id="camera-status" role="status"></p><button type="button" id="peers-erase" disabled>確認後、集めた分を消す</button></details>
+</section>
+<section id="class14-qr" class="done-panel" hidden aria-labelledby="row-qr-title">
+<style>#class14-qr button{margin:4px 4px 4px 0;min-height:44px}#row-number{width:8em;min-height:44px;font:inherit;border:1px solid #8ebbd4;border-radius:8px;padding:6px}#row-qr{display:block;width:min(100%,340px);height:auto;margin:12px auto;background:#fff;image-rendering:pixelated}#row-camera{display:block;width:min(100%,440px);max-height:45vh;background:#14232e;border-radius:10px}#class14-qr table{width:100%;border-collapse:collapse;margin:10px 0}#class14-qr th,#class14-qr td{padding:8px;border:1px solid #b4d9ee;text-align:center}#row-qr-status{min-height:1.5em}</style>
+<h2 id="row-qr-title">家庭学習の提出（12月15日・17日）</h2>
+<div id="row-student">
+<p>課題をやったときと同じ端末・同じ開き方で使ってください。</p>
+<form id="row-own"><label for="row-number">出席番号（4桁）</label> <input id="row-number" type="text" inputmode="numeric" maxlength="4" autocomplete="off" required pattern="[0-9]{4}"> <button id="row-submit" type="submit">提出</button></form>
+<button id="row-collect" type="button" disabled>回収者</button>
+<p id="row-count" role="status" hidden></p>
+</div>
+<div id="row-teacher" hidden>
+<p>各列の回収係が見せるQRを読み取ります。結果はこの端末に表示され、送信されません。閉じる前にCSVを保存してください。</p>
+<button id="row-teacher-start" type="button">列のQRを読む</button>
+<button id="row-csv" type="button" disabled>CSVを保存</button>
+<button id="row-clear" type="button" disabled>集計を消す</button>
+<p id="row-received" role="status">回収済み：0人</p>
+<table><thead><tr><th scope="col">出席番号</th><th scope="col">12月15日</th><th scope="col">12月17日</th></tr></thead><tbody id="row-table"></tbody></table>
+</div>
+<div id="row-camera-box" hidden><video id="row-camera" playsinline muted aria-label="QRをカメラで読み取る"></video><button id="row-stop" type="button">カメラを止める</button><p>写真・動画は保存しません。</p></div>
+<p id="row-qr-status" role="status"></p>
+<div id="row-output" hidden><canvas id="row-qr" aria-label="提出用QR"></canvas><button id="row-close" type="button">QRを閉じる</button></div>
 </section>
 <noscript><p>授業カレンダーを使うにはJavaScriptを有効にしてください。</p></noscript></main><script src="./class14-completion.js"></script><script src="./p91-map-overlay.js"></script><script>
 (()=>{'use strict';const periods={"2026-12-14":"2","2026-12-15":"3","2026-12-16":"2","2026-12-17":"1","2027-01-12":"3","2027-01-13":"5","2027-01-14":"1","2027-01-18":"2","2027-01-19":"3","2027-01-20":"2","2027-01-21":"1","2027-01-25":"2","2027-01-26":"3","2027-01-27":"2","2027-01-28":"1・4","2026-12-21":"2"};const homeTasks={
@@ -12672,77 +12692,4 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 /******/ ])["default"];
 });
 
-</script><script>
-(() => {
-"use strict";
-const ID="D2612154", N=40, FULL=(1n<<40n)-1n, KEY=ID+":own-done";
-const bit=n=>Number.isInteger(n)&&n>=1&&n<=N?1n<<BigInt(n-1):0n;
-const numbers=mask=>Array.from({length:N},(_,i)=>i+1).filter(n=>Boolean(mask&bit(n)));
-const sum=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%36,0).toString(36).toUpperCase();
-function encode(mask){if(typeof mask!=="bigint"||mask<=0||mask>FULL)throw Error("Invalid completion bits"); const s=ID+"."+mask.toString(16).toUpperCase().padStart(10,"0");return s+"."+sum(s);}
-function decode(s){if(typeof s!=="string"||s.length!==21)return null;const m=/^(D2612154\.([0-9A-F]{10}))\.([0-9A-Z])$/.exec(s);if(!m||sum(m[1])!==m[3])return null;const mask=BigInt("0x"+m[2]);return mask===0n?null:mask;}
-const union=(a,b)=>a|b;
-const $=id=>document.getElementById(id);
-function qr(canvas,s){const q=qrcode(0,"M");q.addData(s,"Alphanumeric");q.make();const n=q.getModuleCount(),px=10;canvas.width=canvas.height=(n+8)*px;const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#000";for(let row=0;row<n;row++)for(let col=0;col<n;col++)if(q.isDark(row,col))ctx.fillRect((col+4)*px,(row+4)*px,px,px);}
-function scanner(onRead){
- const box=$("camera-box"),video=$("camera-video"),status=$("camera-status"),start=$("camera-start"),stopBtn=$("camera-stop"),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
- let stream=null, timer=null,generation=0;
- function stop(){generation++;if(timer!==null){clearTimeout(timer);timer=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;box.hidden=true;start.disabled=false;canvas.width=1;canvas.height=1;}
- window.addEventListener("pagehide",stop);
- document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
- stopBtn.onclick=()=>{stop();status.textContent="カメラを止めました。";};
- start.onclick=async ()=>{
-   if(!navigator.mediaDevices?.getUserMedia){status.textContent="カメラが使えません。対応するブラウザでHTTPSのページを開いてください。";return;}
-   if(typeof jsQR!=="function"){status.textContent="QR読み取りを開始できませんでした。";return;}
-   const run=++generation;start.disabled=true;box.hidden=false;status.textContent="カメラの使用を許可し、相手の画面に表示されたQRを枠の中央に入れてください。";
-   try {
-    const feed=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:960},height:{ideal:720}}});
-    if(run!==generation){feed.getTracks().forEach(t=>t.stop());return;}
-    stream=feed;video.srcObject=stream;await video.play();
-    if(run!==generation)return;
-    function frame(){
-     if(run!==generation)return;
-     if(video.readyState>=2&&video.videoWidth>0){const w=Math.min(720,video.videoWidth),h=Math.max(1,Math.round(w*video.videoHeight/video.videoWidth));
-       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-       ctx.drawImage(video,0,0,w,h);
-       let result;try{result=jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});}catch(e){stop();status.textContent="画像を読み取れませんでした。カメラを開き直してください。";return;}
-       if(result){const incoming=decode(result.data);if(incoming===null){status.textContent="この課題のQRではありません。別のQRをかざしてください。";}else{stop();status.textContent=onRead(incoming);return;}}
-     }
-     timer=setTimeout(frame,140);
-    }
-    frame();
-   }catch(e){if(run===generation){stop();status.textContent="カメラを開けませんでした。ブラウザのカメラ設定を確認してください。";}}
- };
- return stop;
-}
-function student(){
- let own=0, incoming=0n, expires=null;
- const select=$("done-number"),button=$("done-button"),result=$("done-status"),canvas=$("completion-qr"),count=$("completion-count"),erase=$("peers-erase");
- try {const n=Number(localStorage.getItem(KEY));if(bit(n))own=n;}catch{}
- for(let n=1;n<=N;n++){const o=document.createElement("option");o.value=String(n);o.textContent=String(n);select.append(o);}
- function show(){const all=bit(own)|incoming;count.textContent=all?numbers(all).length+"人分":"まだQRに入っている人はいません。";canvas.hidden=!all;if(all)qr(canvas,encode(all));else canvas.width=canvas.height=1;erase.disabled=!incoming;}
- function drop(){if(expires!==null){clearTimeout(expires);expires=null;}incoming=0n;show();}
- if(own){select.value=String(own);result.textContent="最後までやったことをこの端末に記録済みです。";}
- button.onclick=()=>{const n=Number(select.value);if(!bit(n)){result.textContent="自分の出席番号を選んでください。";select.focus();return;}if(own&&own!==n){drop();}own=n;try{localStorage.setItem(KEY,String(n));result.textContent="完了しました。下の「回収用のQR」を表示してください。";}catch{result.textContent="このページ内で完了を記録しました。端末に保存できないため、ページを閉じると自分のQRも消えます。";}show();};
- erase.onclick=()=>{drop();$("camera-status").textContent="集めた分だけ消しました。自分の完了は残っています。";};
- scanner(mask=>{const old=bit(own)|incoming;incoming=union(incoming,mask&~bit(own));if(expires!==null)clearTimeout(expires);if(incoming)expires=setTimeout(()=>{drop();$("camera-status").textContent="集めた分は時間がたったので消えました。";},20*60*1000);show();const diff=numbers((bit(own)|incoming)&~old).length;return diff?diff+"人分を追加しました。":"新しい完了はありません。すでに入っている人は重複しません。";});
- show();
-}
-function teacher(){
- let got=0n;const roster=$("roster-size");
- function render(){const ns=numbers(got),n=Number(roster.value);$("teacher-count").textContent=ns.length+"人";$("received-nos").textContent=ns.join("、")||"なし";
-  const ready=Number.isInteger(n)&&n>=1&&n<=N&&roster.validity.valid;
-  $("missing-nos").textContent=ready?(Array.from({length:n},(_,i)=>i+1).filter(x=>!(got&bit(x))).join("、")||"なし"):"確認したい最後の出席番号を入力してください。";
-  $("outside-nos").textContent=ready?ns.filter(x=>x>n).join("、"):"";$("outside-row").hidden=!$("outside-nos").textContent;
- }
- roster.oninput=render;
- scanner(mask=>{const diff=numbers(mask&~got).length;got=union(got,mask);render();return diff?diff+"人分を追加しました。続けて別の列のQRも読めます。":"追加なし。読み取り済みの番号は重複しません。";});
- $("teacher-reset").onclick=()=>{if(got&&!window.confirm("この画面の回収結果をすべて消しますか？"))return;got=0n;render();$("camera-status").textContent="この画面の結果を消しました。";};
- render();
-}
-if(typeof module==="object"&&module.exports){module.exports={encode,decode,union,bit,numbers};return;}
-document.readyState==="loading"?document.addEventListener("DOMContentLoaded",()=>document.body.dataset.role==="teacher"?teacher():student(),{once:true}):document.body.dataset.role==="teacher"?teacher():student();
-})();
-
-</script></body></html>
-
+</script><script src="./class14-row-qr.js?v=20261218"></script></body></html>
