@@ -51,6 +51,14 @@ function upgradeFinalConversation(page){
  exactly("$s('student-english').textContent=turn===0?","$s('student-english').textContent=turn===3?'You can see it on your '+(v.room==='2-A'?'right':'left')+'.':turn===0?");
  exactly("$s('student-japanese').textContent=turn===0?","$s('student-japanese').textContent=turn===3?'進行方向のどちら側にあるかを伝えましょう。':turn===0?");
  exactly("tick();interval=setInterval(tick,100);\n});","tick();interval=setInterval(tick,100);\n}");
+ const endOfGuest=/ if\(turn===2\)\{(phase='done';[^\n]+)return;\}/;
+ const closing=endOfGuest.exec(page);
+ if(closing){
+  page=page.replace(endOfGuest,()=>" if(turn===2){turn=4;beginStudentTurn();return;}").replace("function advance(){",()=>"function finishVisitor(){"+closing[1]+"}\nfunction advance(){");
+  exactly("stopClock();if(turn===1){turn=3;", "stopClock();if(turn===4){resetHint();sayNext.hidden=true;$s('student-panel').hidden=true;finishVisitor();return;}if(turn===1){turn=3;");
+  exactly("$s('student-english').textContent=turn===3?", "$s('student-english').textContent=turn===4?\"You're welcome.\":turn===3?");
+  exactly("$s('student-japanese').textContent=turn===3?", "$s('student-japanese').textContent=turn===4?'お礼に返事をしましょう。':turn===3?");
+ }
  return page;
 }
 function presentMapOnTap(page){
