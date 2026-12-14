@@ -1,5 +1,10 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>p.91 学校案内｜今日の勉強</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#edf7ff;color:#173950;font:16px/1.5 system-ui,sans-serif}.top,.controls{max-width:1000px;margin:0 auto;padding:12px 14px}h1{margin:0;font-size:clamp(21px,4vw,30px)}.steps{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;margin:7px 0}.steps li{padding:5px 9px;border-radius:8px;background:#fff;border:1px solid #bad3e1}.steps li[aria-current=step]{background:#145779;color:#fff}.controls{position:sticky;bottom:0;z-index:1;background:#edf7ff;border-top:1px solid #bed6e3;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.controls button{font:inherit;font-weight:bold;padding:8px 14px;min-height:44px;border-radius:9px;border:0;color:white;background:#145779;cursor:pointer}.controls button:disabled{background:#738da0;cursor:default}.controls button:focus-visible{outline:3px solid #a45a00}iframe{display:block;width:100%;border:0;height:420px;min-height:360px}[hidden]{display:none!important}.saved{border:1px solid #45984b;background:#e4f7e1;color:#18461c;border-radius:10px;padding:8px 11px;font-weight:bold}.fine{font-size:.88em}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#edf7ff;color:#173950;font:16px/1.5 system-ui,sans-serif}.top,.controls{max-width:1000px;margin:0 auto;padding:12px 14px}h1{margin:0;font-size:clamp(21px,4vw,30px)}.steps{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;margin:7px 0}.steps li{padding:5px 9px;border-radius:8px;background:#fff;border:1px solid #bad3e1}.steps li[aria-current=step]{background:#145779;color:#fff}.controls{position:sticky;bottom:0;z-index:1;background:#edf7ff;border-top:1px solid #bed6e3;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.controls button{font:inherit;font-weight:bold;padding:8px 14px;min-height:44px;border-radius:9px;border:0;color:white;background:#145779;cursor:pointer}.controls button:disabled{background:#738da0;cursor:default}.controls button:focus-visible{outline:3px solid #a45a00}iframe{display:block;width:100%;border:0;height:420px;min-height:360px}[hidden]{display:none!important}.saved{border:1px solid #45984b;background:#e4f7e1;color:#18461c;border-radius:10px;padding:8px 11px;font-weight:bold}.fine{font-size:.88em}/* A fixed viewport prevents parent/child resize feedback while reading. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.top,.controls{width:100%}.controls{position:static}
+#lessonFrame{height:100%;min-height:0}
+</style>
 <header class="top"><h1>p.91 学校案内｜今日の勉強</h1><ol class="steps" aria-label="練習の順番"><li>1　単語練習</li><li>2　本文読み練習</li><li>3　3人の会話穴埋め</li><li>4　絵と音で会話</li></ol><p id="already" class="saved" hidden></p></header>
 <iframe id="lessonFrame" title="学校案内の練習"></iframe>
 <div class="controls"><button id="forward" disabled>本文読み練習へ</button><button id="done" hidden>最後までできた</button><span id="status" class="fine" role="status"></span><span id="word-status" class="fine" role="status"></span></div>
@@ -32,18 +37,17 @@ function nav(loadPage){
  if(stage<3)ctl.textContent=stage===1?'本文読み練習へ':'会話穴埋めへ';
  const help=['「最初から通し練習」か、6語すべてを練習すると次へ進めます。','会話を最初から最後まで聞くと次へ進めます。','各問の下にある「次の問題へ」で進みましょう。','3人の会話が終わると「最後までできた」が出ます。'];
  status.textContent=help[stage-1];
- if(loadPage){wordStatus.textContent='';player.pause();if('speechSynthesis' in window)speechSynthesis.cancel();frame.style.height='420px';frame.srcdoc=payload.pages[stage-1];window.scrollTo(0,0);}
+ if(loadPage){wordStatus.textContent='';player.pause();if('speechSynthesis' in window)speechSynthesis.cancel();let page=payload.pages[stage-1];if(stage===3){page=page.replace('</style>','html{scroll-behavior:auto!important;overflow-anchor:none;scrollbar-gutter:stable}figure{position:static!important;top:auto!important}*{animation:none!important;transition:none!important}</style>').replaceAll("behavior:'smooth'","behavior:'instant'");}frame.srcdoc=page;}
 }
 window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||e.data?.lesson!=='p91')return;const d=e.data;
- if(d.event==='height'&&Number.isFinite(d.height)){const px=Math.max(360,Math.min(10000,Math.ceil(d.height)));if(frame.style.height!==px+'px')frame.style.height=px+'px';}
  if(d.event==='word'&&typeof d.text==='string'&&d.text.length<30&&stage!==4)speakWord(d.text);
  if(d.event==='ready'&&d.stage===stage){
   if(stage===4){eligible=true;done.hidden=false;status.textContent='4つの練習が終わりました。「最後までできた」で完了を記録できます。';done.scrollIntoView({block:'nearest'});}else if(stage<3){canGo=true;ctl.disabled=false;status.textContent='次の練習へ進めます。';}
  }
- if(d.event==='speaking'&&stage===3){stage=4;nav(false);window.scrollTo(0,0);}
+ if(d.event==='speaking'&&stage===3){stage=4;nav(false);}
 });
 ctl.onclick=()=>{if(!canGo||stage>2)return;stage++;canGo=false;nav(true);};
 done.onclick=()=>{if(!eligible||stage!==4)return;if(window.class14Completion?.mark('17')){badge();status.textContent='12月17日の勉強　最後までできた。';}else{status.textContent='最後までできました。このブラウザでは完了を保存できませんでした。';}done.hidden=true;eligible=false;};
-badge();nav(true);if(parent!==window){const publishHeight=()=>parent.postMessage({kind:'p91-study-height',height:document.body.getBoundingClientRect().height+8},location.origin);new ResizeObserver(publishHeight).observe(document.body);window.addEventListener('load',publishHeight);}
+badge();nav(true);
 </script></html>
