@@ -10,7 +10,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 <div class="controls"><button id="forward" disabled>本文読み練習へ</button><button id="done" hidden>最後までできた</button><span id="status" class="fine" role="status"></span><span id="word-status" class="fine" role="status"></span></div>
 <noscript>練習を開くには、ダウンロードしたHTMLをブラウザで開いてください。</noscript>
 <script src="./p91-words.js?v=meaning-stays"></script><script src="./p91-dialogue.js"></script><script src="./p91-quiz-1.js"></script><script src="./p91-quiz-2.js"></script><script src="./p91-quiz-3.js"></script><script src="./p91-quiz-4.js"></script><script src="./p91-quiz-5.js"></script><script src="./p91-sounds-1.js"></script><script src="./p91-sounds-2.js"></script><script src="./p91-sounds-3.js"></script>
-<script src="./class14-completion.js"></script>
+<script src="./class14-completion.js"></script><script src="./p91-map-overlay.js"></script>
 <script>
 const payload={pages:window.p91Pages,samples:window.p91Samples};
 const $=id=>document.getElementById(id), frame=$('lessonFrame'), ctl=$('forward'), done=$('done'), status=$('status'), wordStatus=$('word-status');
@@ -45,16 +45,33 @@ function upgradeFinalConversation(page){
  change("feedbackSpeak.textContent='英語で答えましょう。言えたら「次へ」。';sayNext.hidden=false;","feedbackSpeak.textContent='英語で答えましょう。言えたら「進む」。';hint.hidden=false;sayNext.hidden=false;");
  return page;
 }
+function presentMapOnTap(page){
+ const header='<h2 id="q1">第1問 <span lang="en">2-A</span></h2>';
+ page=page.replace(header,'<div class="q-head">'+header+'<button id="open-campus-map" type="button" aria-haspopup="dialog">構内図を出す</button></div>');
+ page=page.replace('<figure><figcaption><strong>案内に使う校内図</strong>','<figure hidden><figcaption><strong>案内に使う校内図</strong>');
+ page=page.replace('</style>',`.layout{display:block!important;max-width:780px;margin-inline:auto}.q-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}.q-head h2{margin:0}.q-head button{white-space:nowrap}</style>`);
+ page=page.replace("const zoom=document.getElementById('zoom'),map=document.getElementById('map');",`const zoom=document.getElementById('zoom'),map=document.getElementById('map');
+const openMap=document.getElementById('open-campus-map');
+openMap.onclick=()=>{const src=map.querySelector('img').getAttribute('src');if(src)parent.postMessage({lesson:'p91',event:'campus-map-open',src},'*');};
+window.addEventListener('message',e=>{if(e.source===parent&&e.data?.kind==='p91-campus-map-closed'&&openMap.isConnected)openMap.focus({preventScroll:true});});`);
+ return page;
+}
 function nav(loadPage){
  document.querySelectorAll('.steps li').forEach((x,i)=>{if(i===stage-1)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current');});
  frame.title=names[stage-1];ctl.hidden=stage>2;ctl.disabled=!canGo;done.hidden=!eligible;
  if(stage<3)ctl.textContent=stage===1?'本文読み練習へ':'会話穴埋めへ';
  const help=['「最初から通し練習」か、6語すべてを練習すると次へ進めます。','会話を最初から最後まで聞くと次へ進めます。','各問の下にある「次の問題へ」で進みましょう。','3人の会話が終わると「最後までできた」が出ます。'];
  status.textContent=help[stage-1];
- if(loadPage){wordStatus.textContent='';player.pause();if('speechSynthesis' in window)speechSynthesis.cancel();let page=payload.pages[stage-1];if(stage===3){page=upgradeFinalConversation(page);page=page.replace('</style>','html{scroll-behavior:auto!important;overflow-anchor:none;scrollbar-gutter:stable}figure{position:static!important;top:auto!important}*{animation:none!important;transition:none!important}</style>').replaceAll("behavior:'smooth'","behavior:'instant'");}frame.srcdoc=page;}
+ if(loadPage){wordStatus.textContent='';player.pause();if('speechSynthesis' in window)speechSynthesis.cancel();let page=payload.pages[stage-1];if(stage===3){page=presentMapOnTap(upgradeFinalConversation(page));page=page.replace('</style>','html{scroll-behavior:auto!important;overflow-anchor:none;scrollbar-gutter:stable}figure{position:static!important;top:auto!important}*{animation:none!important;transition:none!important}</style>').replaceAll("behavior:'smooth'","behavior:'instant'");}frame.srcdoc=page;}
 }
 window.addEventListener('message',e=>{
+ if(parent!==window&&e.source===parent&&e.origin===location.origin&&e.data?.kind==='p91-campus-map-closed'){frame.contentWindow?.postMessage({kind:'p91-campus-map-closed'},location.origin);return;}
  if(e.source!==frame.contentWindow||e.data?.lesson!=='p91')return;const d=e.data;
+ if(d.event==='campus-map-open'&&stage===3&&window.p91CampusMap?.valid(d.src)){
+  if(parent!==window)parent.postMessage({kind:'p91-campus-map-open',src:d.src},location.origin);
+  else window.p91CampusMap.show(d.src,()=>frame.contentWindow?.postMessage({kind:'p91-campus-map-closed'},location.origin));
+  return;
+ }
  if(d.event==='word'&&typeof d.text==='string'&&d.text.length<30&&stage!==4)speakWord(d.text);
  if(d.event==='ready'&&d.stage===stage){
   if(stage===4){eligible=true;done.hidden=false;status.textContent='4つの練習が終わりました。「最後までできた」で完了を記録できます。';done.scrollIntoView({block:'nearest'});}else if(stage<3){canGo=true;ctl.disabled=false;status.textContent='次の練習へ進めます。';}
