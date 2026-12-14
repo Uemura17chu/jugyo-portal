@@ -50,7 +50,7 @@ function addListening(n) {
 function open(it){
  $('practice').hidden=false;
  $('title').textContent='大問'+it.n+'　'+it.t;
- $('instructions').textContent=it.n===3?'ひとつの会話を聞いて、プリントの（1）〜（3）に答えましょう。':it.n===4?'公式音声を聞き、プリントを見て解きましょう。':'プリントを見て解きましょう。';
+ $('instructions').textContent=it.n===3?'ひとつの会話を聞いて、プリントの（1）〜（3）に答えましょう。':it.n===4?'公式音声を聞き、プリントを見て解きましょう。':it.n===1&&g==='other'?'音声を聞いて、（1）〜（4）に答えましょう。':'プリントを見て解きましょう。';
  $('paperGuide').hidden=it.n===3;
  $('links').replaceChildren();
  $('fields').replaceChildren();$('result').replaceChildren();$('result').hidden=true;$('checkStatus').textContent='';
@@ -85,6 +85,18 @@ $('title').focus();}
   const originalListen = addListening;
   addListening = function(n) {
     const area = $('links');
+    if (n === 1 && g === 'other') {
+      const player=put(area,'audio');
+      player.src='./r7-question1-ondoku-0.8x.mp3';
+      player.controls=true;
+      player.preload='metadata';
+      player.style.width='100%';
+      player.setAttribute('aria-label','大問1 全4問のリスニング音声');
+      const note=put(area,'p','大問1：全4問の練習用音声（音読さん・0.8倍速）');
+      note.style.flexBasis='100%';
+      player.addEventListener('error',()=>{if(player.isConnected)put(area,'p','音声を読み込めませんでした。ページを開き直してください。').setAttribute('role','status');},{once:true});
+      return;
+    }
     const note = put(area,'p','学校のiPadで動画が開けない場合は、先生の音声を聞いてから、下の「答えを確認」を押しましょう。');
     if (n !== 3) note.textContent = '学校のiPadで動画が開けない場合は、先生の音声を聞いてから、答えを入力しましょう。';
     note.style.flexBasis = '100%';
