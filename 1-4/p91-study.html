@@ -9,7 +9,7 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 <iframe id="lessonFrame" title="学校案内の練習"></iframe>
 <div class="controls"><button id="forward" disabled>本文読み練習へ</button><button id="done" hidden>最後までできた</button><span id="status" class="fine" role="status"></span><span id="word-status" class="fine" role="status"></span></div>
 <noscript>練習を開くには、ダウンロードしたHTMLをブラウザで開いてください。</noscript>
-<script src="./p91-words.js?v=meaning-stays"></script><script src="./p91-dialogue.js"></script><script src="./p91-quiz-1.js"></script><script src="./p91-quiz-2.js"></script><script src="./p91-quiz-3.js"></script><script src="./p91-quiz-4.js"></script><script src="./p91-quiz-5.js"></script><script src="./p91-sounds-1.js"></script><script src="./p91-sounds-2.js"></script><script src="./p91-sounds-3.js"></script>
+<script src="./p91-words.js?v=3maps-small"></script><script src="./p91-dialogue.js"></script><script src="./p91-quiz-1.js"></script><script src="./p91-quiz-2.js"></script><script src="./p91-quiz-3.js"></script><script src="./p91-quiz-4.js"></script><script src="./p91-quiz-5.js"></script><script src="./p91-sounds-1.js"></script><script src="./p91-sounds-2.js"></script><script src="./p91-sounds-3.js"></script>
 <script src="./class14-completion.js"></script><script src="./p91-map-overlay.js"></script>
 <script>
 const payload={pages:window.p91Pages,samples:window.p91Samples};
@@ -46,14 +46,12 @@ function upgradeFinalConversation(page){
  return page;
 }
 function presentMapOnTap(page){
- const header='<h2 id="q1">第1問 <span lang="en">2-A</span></h2>';
- page=page.replace(header,'<div class="q-head">'+header+'<button id="open-campus-map" type="button" aria-haspopup="dialog">構内図を出す</button></div>');
+ page=page.replace(/<h2 id="q[123]">[^<]*<span lang="en">[^<]+<\/span><\/h2>/g,heading=>'<div class="q-head">'+heading+'<button class="open-campus-map" type="button" aria-haspopup="dialog">構内図を出す</button></div>');
  page=page.replace('<figure><figcaption><strong>案内に使う校内図</strong>','<figure hidden><figcaption><strong>案内に使う校内図</strong>');
- page=page.replace('</style>',`.layout{display:block!important;max-width:780px;margin-inline:auto}.q-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}.q-head h2{margin:0}.q-head button{white-space:nowrap}</style>`);
- page=page.replace("const zoom=document.getElementById('zoom'),map=document.getElementById('map');",`const zoom=document.getElementById('zoom'),map=document.getElementById('map');
-const openMap=document.getElementById('open-campus-map');
-openMap.onclick=()=>{const src=map.querySelector('img').getAttribute('src');if(src)parent.postMessage({lesson:'p91',event:'campus-map-open',src},'*');};
-window.addEventListener('message',e=>{if(e.source===parent&&e.data?.kind==='p91-campus-map-closed'&&openMap.isConnected)openMap.focus({preventScroll:true});});`);
+ page=page.replace('</style>',`.layout{display:block!important;max-width:780px;margin-inline:auto}.q-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}.q-head h2{margin:0}.q-head button{white-space:nowrap}#visitor-image{width:50%;height:auto;margin-inline:auto}</style>`);
+ page=page.replace("const zoom=document.getElementById('zoom'),map=document.getElementById('map');",`const zoom=document.getElementById('zoom'),map=document.getElementById('map');let lastMapButton=null;
+document.querySelectorAll('.open-campus-map').forEach(button=>{button.onclick=()=>{lastMapButton=button;const src=map.querySelector('img').getAttribute('src');if(src)parent.postMessage({lesson:'p91',event:'campus-map-open',src},'*');};});
+window.addEventListener('message',e=>{if(e.source===parent&&e.data?.kind==='p91-campus-map-closed'&&lastMapButton?.isConnected)lastMapButton.focus({preventScroll:true});});`);
  return page;
 }
 function nav(loadPage){
