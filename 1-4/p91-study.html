@@ -5,16 +5,17 @@ body{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .top,.controls{width:100%}.controls{position:static}
 .lesson-frame{height:100%;min-height:0}.steps li{padding:0}.steps button{font:inherit;font-weight:700;color:#145779;padding:5px 9px;min-height:36px;cursor:pointer;background:none;border:0}.steps button:disabled{color:#526776;opacity:.65;cursor:default}.steps button[aria-current=step]{color:white}.steps button:focus-visible{outline:3px solid #9c5300;outline-offset:2px}
 .controls #done.completion-recorded:disabled{background:#237043;color:white;opacity:1}
+.controls #back-to-vocab{background:white;color:#145779;border:1px solid #145779}
 </style>
 <header class="top"><h1>p.91 学校案内｜今日の勉強</h1><ol class="steps" aria-label="練習の順番"><li><button type="button" data-stage="1">1　単語練習</button></li><li><button type="button" data-stage="2" disabled>2　本文読み練習</button></li><li><button type="button" data-stage="3" disabled>3　3人の会話穴埋め</button></li><li><button type="button" data-stage="4" disabled>4　絵と音で会話</button></li></ol><p id="already" class="saved" hidden></p></header>
 <iframe class="lesson-frame" id="lessonFrame" title="単語練習"></iframe><iframe class="lesson-frame" id="readFrame" title="本文読み練習" hidden></iframe><iframe class="lesson-frame" id="quizFrame" title="3人の会話穴埋め" hidden></iframe>
-<div class="controls"><button id="forward" disabled>本文読み練習へ</button><button id="done" hidden>最後までできた</button><span id="status" class="fine" role="status"></span><span id="word-status" class="fine" role="status"></span></div>
+<div class="controls"><button type="button" id="back-to-vocab" hidden>大問1に戻る</button><button id="forward" disabled>本文読み練習へ</button><button id="done" hidden>最後までできた</button><span id="status" class="fine" role="status"></span><span id="word-status" class="fine" role="status"></span></div>
 <noscript>練習を開くには、ダウンロードしたHTMLをブラウザで開いてください。</noscript>
 <script src="./p91-words.js?v=3maps-small"></script><script src="./p91-dialogue.js"></script><script src="./p91-quiz-1.js"></script><script src="./p91-quiz-2.js"></script><script src="./p91-quiz-3.js"></script><script src="./p91-quiz-4.js"></script><script src="./p91-quiz-5.js"></script><script src="./p91-sounds-1.js"></script><script src="./p91-sounds-2.js"></script><script src="./p91-sounds-3.js"></script>
 <script src="./class14-completion.js"></script><script src="./p91-map-overlay.js"></script>
 <script>
 const payload={pages:window.p91Pages,samples:window.p91Samples};
-const $=id=>document.getElementById(id), frames=[$('lessonFrame'),$('readFrame'),$('quizFrame')], ctl=$('forward'), done=$('done'), status=$('status'), wordStatus=$('word-status');
+const $=id=>document.getElementById(id), frames=[$('lessonFrame'),$('readFrame'),$('quizFrame')], ctl=$('forward'), backToVocab=$('back-to-vocab'), done=$('done'), status=$('status'), wordStatus=$('word-status');
 const names=['単語練習','本文読み練習','3人の会話穴埋め','絵と音で会話'];
 let stage=1, unlocked=1, eligible=false, frame=frames[0];const startedFrames=new Set();
 const player=new Audio();
@@ -79,7 +80,7 @@ function prepareReturnablePage(page, kind){
 }
 function paint(){
  document.querySelectorAll('.steps [data-stage]').forEach(x=>{const n=Number(x.dataset.stage);x.disabled=n>unlocked;if(n===stage){x.setAttribute('aria-current','step');x.parentElement.setAttribute('aria-current','step');}else{x.removeAttribute('aria-current');x.parentElement.removeAttribute('aria-current');}});
- frame.title=names[stage-1];ctl.hidden=stage>2;ctl.disabled=unlocked<=stage;const recorded=Boolean(window.class14Completion?.has('17'));done.hidden=stage!==4||(!eligible&&!recorded);done.disabled=recorded;done.classList.toggle('completion-recorded',recorded);done.textContent=recorded?'✓ 最後までできた':'最後までできた';
+ frame.title=names[stage-1];backToVocab.hidden=stage!==2;ctl.hidden=stage>2;ctl.disabled=unlocked<=stage;const recorded=Boolean(window.class14Completion?.has('17'));done.hidden=stage!==4||(!eligible&&!recorded);done.disabled=recorded;done.classList.toggle('completion-recorded',recorded);done.textContent=recorded?'✓ 最後までできた':'最後までできた';
  if(stage<3)ctl.textContent=stage===1?'本文読み練習へ':'会話穴埋めへ';
  const help=['「最初から通し練習」か、6語すべてを練習すると次へ進めます。','会話を最初から最後まで聞くと次へ進めます。','各問の下にある「次の問題へ」で進みましょう。','3人の会話が終わると「最後までできた」が出ます。'];
  status.textContent=stage===4&&recorded?'12月17日の勉強　最後までできた。':stage===4&&eligible?'4つの練習が終わりました。「最後までできた」で完了を記録できます。':stage<3&&unlocked>stage?'次の練習へ進めます。':help[stage-1];
@@ -107,6 +108,7 @@ window.addEventListener('message',e=>{
  if(d.event==='speaking'&&stage===3){unlocked=4;stage=4;paint();}
 });
 document.querySelectorAll('.steps [data-stage]').forEach(x=>x.onclick=()=>go(Number(x.dataset.stage)));
+backToVocab.onclick=()=>{if(stage===2){go(1);ctl.focus({preventScroll:true});}};
 ctl.onclick=()=>{if(stage<3)go(stage+1);};
 done.onclick=()=>{if(!eligible||stage!==4)return;if(window.class14Completion?.mark('17')){eligible=false;badge();paint();}else{status.textContent='最後までできました。このブラウザでは完了を保存できませんでした。';}};
 badge();renderFrame();
