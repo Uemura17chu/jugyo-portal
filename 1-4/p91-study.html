@@ -2,18 +2,17 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#edf7ff;color:#173950;font:16px/1.5 system-ui,sans-serif}.top,.controls{max-width:1000px;margin:0 auto;padding:12px 14px}h1{margin:0;font-size:clamp(21px,4vw,30px)}.steps{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;margin:7px 0}.steps li{padding:5px 9px;border-radius:8px;background:#fff;border:1px solid #bad3e1}.steps li[aria-current=step]{background:#145779;color:#fff}.controls{position:sticky;bottom:0;z-index:1;background:#edf7ff;border-top:1px solid #bed6e3;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.controls button{font:inherit;font-weight:bold;padding:8px 14px;min-height:44px;border-radius:9px;border:0;color:white;background:#145779;cursor:pointer}.controls button:disabled{background:#738da0;cursor:default}.controls button:focus-visible{outline:3px solid #a45a00}iframe{display:block;width:100%;border:0;height:420px;min-height:360px}[hidden]{display:none!important}.saved{border:1px solid #45984b;background:#e4f7e1;color:#18461c;border-radius:10px;padding:8px 11px;font-weight:bold}.fine{font-size:.88em}</style>
 <header class="top"><h1>p.91 学校案内｜今日の勉強</h1><ol class="steps" aria-label="練習の順番"><li>1　単語練習</li><li>2　本文読み練習</li><li>3　3人の会話穴埋め</li><li>4　絵と音で会話</li></ol><p id="already" class="saved" hidden></p></header>
 <iframe id="lessonFrame" title="学校案内の練習"></iframe>
-<div class="controls"><button id="forward" disabled>本文読み練習へ</button><button id="done" hidden>できた</button><span id="status" class="fine" role="status"></span><span id="word-status" class="fine" role="status"></span></div>
+<div class="controls"><button id="forward" disabled>本文読み練習へ</button><button id="done" hidden>最後までできた</button><span id="status" class="fine" role="status"></span><span id="word-status" class="fine" role="status"></span></div>
 <noscript>練習を開くには、ダウンロードしたHTMLをブラウザで開いてください。</noscript>
 <script src="./p91-words.js"></script><script src="./p91-dialogue.js"></script><script src="./p91-quiz-1.js"></script><script src="./p91-quiz-2.js"></script><script src="./p91-quiz-3.js"></script><script src="./p91-quiz-4.js"></script><script src="./p91-quiz-5.js"></script><script src="./p91-sounds-1.js"></script><script src="./p91-sounds-2.js"></script><script src="./p91-sounds-3.js"></script>
+<script src="./class14-completion.js"></script>
 <script>
 const payload={pages:window.p91Pages,samples:window.p91Samples};
 const $=id=>document.getElementById(id), frame=$('lessonFrame'), ctl=$('forward'), done=$('done'), status=$('status'), wordStatus=$('word-status');
 const names=['単語練習','本文読み練習','3人の会話穴埋め','絵と音で会話'];
 let stage=1, canGo=false, eligible=false;
-const currentDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const key='p91-school-directions-completed-on';
 const player=new Audio();
-function badge(){try{if(localStorage.getItem(key)===currentDay()){$('already').hidden=false;$('already').textContent='今日の勉強　最後までできた。';}}catch{}}
+function badge(){if(window.class14Completion?.has('17')){$('already').hidden=false;$('already').textContent='12月17日の勉強　最後までできた。';}}
 function speakWord(txt){
  const key=txt.toLowerCase().replace(/’/g,"'");wordStatus.textContent='';
  try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch{}
@@ -31,7 +30,7 @@ function nav(loadPage){
  document.querySelectorAll('.steps li').forEach((x,i)=>{if(i===stage-1)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current');});
  frame.title=names[stage-1];ctl.hidden=stage>2;ctl.disabled=!canGo;done.hidden=!eligible;
  if(stage<3)ctl.textContent=stage===1?'本文読み練習へ':'会話穴埋めへ';
- const help=['「最初から通し練習」か、6語すべてを練習すると次へ進めます。','会話を最初から最後まで聞くと次へ進めます。','各問の下にある「次の問題へ」で進みましょう。','3人の会話が終わると「できた」が出ます。'];
+ const help=['「最初から通し練習」か、6語すべてを練習すると次へ進めます。','会話を最初から最後まで聞くと次へ進めます。','各問の下にある「次の問題へ」で進みましょう。','3人の会話が終わると「最後までできた」が出ます。'];
  status.textContent=help[stage-1];
  if(loadPage){wordStatus.textContent='';player.pause();if('speechSynthesis' in window)speechSynthesis.cancel();frame.style.height='420px';frame.srcdoc=payload.pages[stage-1];window.scrollTo(0,0);}
 }
@@ -40,11 +39,11 @@ window.addEventListener('message',e=>{
  if(d.event==='height'&&Number.isFinite(d.height)){const px=Math.max(360,Math.min(10000,Math.ceil(d.height)));if(frame.style.height!==px+'px')frame.style.height=px+'px';}
  if(d.event==='word'&&typeof d.text==='string'&&d.text.length<30&&stage!==4)speakWord(d.text);
  if(d.event==='ready'&&d.stage===stage){
-  if(stage===4){eligible=true;done.hidden=false;status.textContent='4つの練習が終わりました。「できた」で完了を記録できます。';done.scrollIntoView({block:'nearest'});}else if(stage<3){canGo=true;ctl.disabled=false;status.textContent='次の練習へ進めます。';}
+  if(stage===4){eligible=true;done.hidden=false;status.textContent='4つの練習が終わりました。「最後までできた」で完了を記録できます。';done.scrollIntoView({block:'nearest'});}else if(stage<3){canGo=true;ctl.disabled=false;status.textContent='次の練習へ進めます。';}
  }
  if(d.event==='speaking'&&stage===3){stage=4;nav(false);window.scrollTo(0,0);}
 });
 ctl.onclick=()=>{if(!canGo||stage>2)return;stage++;canGo=false;nav(true);};
-done.onclick=()=>{if(!eligible||stage!==4)return;try{localStorage.setItem(key,currentDay());badge();status.textContent='今日の勉強　最後までできた。';}catch{status.textContent='最後までできました。このブラウザでは完了を保存できませんでした。';}done.hidden=true;eligible=false;};
+done.onclick=()=>{if(!eligible||stage!==4)return;if(window.class14Completion?.mark('17')){badge();status.textContent='12月17日の勉強　最後までできた。';}else{status.textContent='最後までできました。このブラウザでは完了を保存できませんでした。';}done.hidden=true;eligible=false;};
 badge();nav(true);if(parent!==window){const publishHeight=()=>parent.postMessage({kind:'p91-study-height',height:document.body.getBoundingClientRect().height+8},location.origin);new ResizeObserver(publishHeight).observe(document.body);window.addEventListener('load',publishHeight);}
 </script></html>
