@@ -118,6 +118,6 @@ window.addEventListener('message',e=>{
 document.querySelectorAll('.steps [data-stage]').forEach(x=>x.onclick=()=>go(Number(x.dataset.stage)));
 backToVocab.onclick=()=>{if(stage===2){go(1);ctl.focus({preventScroll:true});}};
 ctl.onclick=()=>{if(stage<3)go(stage+1);};
-done.onclick=()=>{if(!eligible||stage!==4)return;if(window.class14Completion?.mark('17')){eligible=false;badge();paint();}else{status.textContent='最後までできました。このブラウザでは完了を保存できませんでした。';}};
+done.onclick=()=>{if(!eligible||stage!==4)return;if(window.class14Completion?.mark('17')){eligible=false;badge();paint();if(window.parent===window){location.assign('./temporary.html?v=finish-calendar#calendar-complete-17');}else{parent.postMessage({kind:'p91-complete-return'},location.origin);}}else{status.textContent='最後までできました。このブラウザでは完了を保存できませんでした。';}};
 badge();renderFrame();
 </script></html>
